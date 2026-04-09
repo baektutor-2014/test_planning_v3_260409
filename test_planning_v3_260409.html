@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>테스트 기반 개인 맞춤형 학원 운영 및 학생 관리 플랫폼 — 서비스 기획서</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2244;
+    --blue: #1a4fa0;
+    --blue-mid: #2563c7;
+    --blue-light: #dbeafe;
+    --blue-pale: #eff6ff;
+    --accent: #0ea5e9;
+    --text: #1e293b;
+    --text-mid: #475569;
+    --border: #e2e8f0;
+    --white: #ffffff;
+    --bg: #f8fafc;
+    --callout: #f0f7ff;
+    --callout-border: #2563c7;
+    --green: #059669;
+    --green-bg: #ecfdf5;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; font-size: 15px; }
+
+  /* SIDEBAR */
+  .sidebar { position: fixed; left: 0; top: 0; width: 230px; height: 100vh; background: var(--navy); overflow-y: auto; z-index: 100; padding: 32px 0 40px; }
+  .sidebar-logo { padding: 0 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+  .sidebar-logo .logo-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); font-weight: 500; margin-bottom: 6px; }
+  .sidebar-logo .logo-title { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.4; }
+  .nav-section-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.3); font-weight: 600; padding: 0 24px 8px; margin-top: 4px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 24px; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 13px; transition: all 0.15s; border-left: 2px solid transparent; }
+  .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.07); color: #fff; border-left-color: var(--accent); }
+  .nav-item .nav-num { font-size: 11px; color: rgba(255,255,255,0.3); min-width: 18px; }
+  .nav-item.active .nav-num { color: var(--accent); }
+
+  /* MAIN */
+  .main { margin-left: 230px; min-height: 100vh; }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, #1a3a6e 60%, #1e4d9e 100%); padding: 80px 64px 72px; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(14,165,233,0.15) 0%, transparent 70%); border-radius: 50%; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: rgba(255,255,255,0.8); letter-spacing: 0.05em; margin-bottom: 24px; font-weight: 500; }
+  .hero-badge::before { content: '●'; color: var(--accent); font-size: 8px; }
+  .hero h1 { font-size: 36px; font-weight: 900; color: #fff; line-height: 1.3; margin-bottom: 16px; position: relative; z-index: 1; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { font-size: 15px; color: rgba(255,255,255,0.65); margin-bottom: 36px; font-weight: 300; }
+  .hero-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .meta-pill { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 8px 16px; font-size: 13px; color: rgba(255,255,255,0.8); font-weight: 500; }
+  .meta-pill strong { color: #fff; }
+
+  /* CONTENT */
+  .content { padding: 56px 64px 100px; max-width: 900px; }
+
+  /* SECTION */
+  .section { margin-bottom: 72px; scroll-margin-top: 32px; }
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 2px solid var(--border); }
+  .section-num { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; border-radius: 10px; flex-shrink: 0; }
+  .section-title { font-size: 22px; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; }
+  .section-tag { font-size: 11px; font-weight: 600; color: var(--amber); background: var(--amber-bg); border: 1px solid #fde68a; border-radius: 20px; padding: 2px 10px; white-space: nowrap; }
+
+  /* SUBSECTION */
+  .subsection { margin-bottom: 32px; }
+  .subsection-title { font-size: 15px; font-weight: 700; color: var(--blue); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .subsection-title::before { content: ''; display: inline-block; width: 4px; height: 16px; background: var(--blue-mid); border-radius: 2px; }
+
+  p { color: var(--text-mid); margin-bottom: 12px; font-size: 14.5px; }
+
+  /* BULLET */
+  .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .bullet-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; color: var(--text-mid); line-height: 1.65; }
+  .bullet-list li::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--blue-mid); border-radius: 50%; margin-top: 9px; flex-shrink: 0; }
+
+  /* CALLOUT */
+  .callout { background: var(--callout); border-left: 3px solid var(--callout-border); border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 20px 0; font-size: 14.5px; font-weight: 600; color: var(--blue); display: flex; align-items: flex-start; gap: 10px; }
+  .callout-icon { font-size: 18px; flex-shrink: 0; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: var(--navy); }
+  thead th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.9); letter-spacing: 0.05em; text-transform: uppercase; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--blue-pale); }
+  tbody td { padding: 12px 16px; color: var(--text-mid); vertical-align: top; line-height: 1.6; }
+  .td-label { font-weight: 700; color: var(--text); white-space: nowrap; }
+  .td-highlight { font-size: 20px; font-weight: 900; color: var(--blue); text-align: center; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 24px; }
+  .role-card { border-radius: 12px; border: 1px solid var(--border); overflow: hidden; }
+  .role-card-header { padding: 14px 18px; font-weight: 800; font-size: 15px; color: #fff; }
+  .role-card-header.nelt { background: var(--navy); }
+  .role-card-header.achieve { background: var(--blue-mid); }
+  .role-card-body { padding: 14px 18px; background: #fff; }
+  .role-card-body li { font-size: 13.5px; color: var(--text-mid); padding: 5px 0; border-bottom: 1px solid var(--border); list-style: none; display: flex; gap: 8px; }
+  .role-card-body li:last-child { border-bottom: none; }
+  .role-card-body li::before { content: '•'; color: var(--blue-mid); font-weight: 700; }
+
+  /* FLOW */
+  .flow-vert { display: flex; flex-direction: column; gap: 0; margin: 16px 0 24px; max-width: 480px; }
+  .flow-step { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 13px 20px; font-size: 14px; font-weight: 600; color: var(--navy); text-align: center; }
+  .flow-arrow { text-align: center; color: var(--blue-mid); font-size: 20px; line-height: 1.4; margin: 2px 0; }
+  .flow-horiz { display: flex; gap: 4px; max-width: 100%; flex-wrap: wrap; align-items: center; margin: 12px 0 24px; }
+  .flow-horiz .flow-step { flex: 1; min-width: 90px; font-size: 13px; padding: 10px 8px; }
+  .flow-horiz .flow-arr { color: var(--blue-mid); font-weight: 700; font-size: 16px; }
+
+  /* STAGE */
+  .stage-card { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 20px; }
+  .stage-header { display: flex; align-items: center; gap: 14px; padding: 16px 22px; }
+  .stage-header.s1 { background: linear-gradient(90deg, #0f2244, #1a4fa0); }
+  .stage-header.s2 { background: linear-gradient(90deg, #1a4fa0, #2563c7); }
+  .stage-header.s3 { background: linear-gradient(90deg, #2563c7, #0ea5e9); }
+  .stage-tag { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: #fff; letter-spacing: 0.05em; white-space: nowrap; }
+  .stage-title { font-size: 15px; font-weight: 700; color: #fff; line-height: 1.35; }
+  .stage-body { background: var(--bg); padding: 16px 22px; }
+  .stage-body li { font-size: 14px; color: var(--text-mid); padding: 5px 0; border-bottom: 1px solid var(--border); list-style: none; display: flex; gap: 8px; }
+  .stage-body li:last-child { border-bottom: none; }
+  .stage-body li::before { content: '•'; color: var(--blue-mid); font-weight: 900; }
+
+  /* IT TASKS */
+  .it-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  .it-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .it-card-top { padding: 12px 18px; }
+  .it-card-top.p1 { background: #0f2244; }
+  .it-card-top.p2 { background: var(--blue-mid); }
+  .it-priority { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.7); letter-spacing: 0.1em; }
+  .it-name { font-size: 14px; font-weight: 700; color: #fff; }
+  .it-card-body { padding: 14px 18px; }
+  .it-card-body p { font-size: 13.5px; color: var(--text-mid); margin-bottom: 8px; }
+  .it-card-body li { font-size: 13.5px; color: var(--text-mid); list-style: none; display: flex; gap: 6px; margin-bottom: 6px; }
+  .it-card-body li::before { content: '•'; color: var(--blue-mid); font-weight: 700; flex-shrink: 0; }
+  .it-effect { display: inline-flex; align-items: center; gap: 6px; background: var(--green-bg); color: var(--green); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+  /* DIFF */
+  .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 16px 0; }
+  .diff-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+  .diff-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--blue-mid); }
+  .diff-icon { font-size: 24px; margin-bottom: 10px; }
+  .diff-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .diff-desc { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* SUMMARY */
+  .summary-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+  .summary-item { display: flex; align-items: flex-start; gap: 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; font-size: 14.5px; color: var(--text-mid); font-weight: 500; }
+  .summary-num { min-width: 28px; height: 28px; background: var(--navy); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+  /* FOOTER */
+  .doc-footer { background: var(--navy); padding: 32px 64px; margin-left: 230px; }
+  .doc-footer p { font-size: 13px; color: rgba(255,255,255,0.4); margin: 0; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main, .doc-footer { margin-left: 0; }
+    .content { padding: 40px 24px 80px; }
+    .hero { padding: 48px 24px 48px; }
+    .hero h1 { font-size: 26px; }
+    .two-col, .diff-grid, .it-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-label">Service Plan</div>
+    <div class="logo-title">학원 운영<br>플랫폼 기획서</div>
+  </div>
+  <div class="nav-section-label">목차</div>
+  <a class="nav-item" href="#sec1"><span class="nav-num">01</span> 기획 배경</a>
+  <a class="nav-item" href="#sec2"><span class="nav-num">02</span> 서비스 정의</a>
+  <a class="nav-item" href="#sec3"><span class="nav-num">03</span> 서비스 목표</a>
+  <a class="nav-item" href="#sec4"><span class="nav-num">04</span> 전체 구조</a>
+  <a class="nav-item" href="#sec5"><span class="nav-num">05</span> 주요 서비스</a>
+  <a class="nav-item" href="#sec6"><span class="nav-num">06</span> 확장 전략</a>
+  <a class="nav-item" href="#sec7"><span class="nav-num">07</span> 고객 확보</a>
+  <a class="nav-item" href="#sec8"><span class="nav-num">08</span> IT 과제</a>
+  <a class="nav-item" href="#sec9"><span class="nav-num">09</span> 차별화</a>
+  <a class="nav-item" href="#sec10"><span class="nav-num">10</span> 결론</a>
+</nav>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-badge">서비스 기획서 1차 · 2026년 4월</div>
+    <h1>테스트 기반 <span>개인 맞춤형</span><br>학원 운영 및 학생 관리 플랫폼</h1>
+    <p class="hero-sub">NELT + 성취TEST 데이터를 기반으로 학습·수업·상담을 연결하는 학원 종합 운영 플랫폼</p>
+  </div>
+
+  <div class="content">
+
+    <!-- 1 -->
+    <div class="section" id="sec1">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div class="section-title">기획 배경</div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">1-1. 현황</div>
+        <p>현재 NELT와 성취TEST를 활용</p>
+        <ul class="bullet-list">
+          <li>NELT와 성취TEST를 통합 운영하여 학생 성취도 데이터를 체계적으로 누적 관리</li>
+          <li>테스트 결과를 수업 설계 및 학부모 상담에 직접 활용</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">1-2. 현행 구조의 한계</div>
+        <ul class="bullet-list">
+          <li>IBT환경 의존으로 인한 접근성 제약</li>
+          <li>테스트 결과가 체계적인 운영 시스템으로 직접 연결되기 어려움</li>
+          <li>학원별 데이터 활용 역량 및 수준의 불균형</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">1-3. 결론 및 방향성</div>
+        <div class="callout"><span class="callout-icon">👉</span>기존 테스트 활용 방식을 확장하여, 데이터 기반 학원 운영을 표준화하는 통합 플랫폼 구축</div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="section" id="sec2">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div class="section-title">서비스 정의</div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">2-1. 서비스명</div>
+        <p style="font-weight:600;color:var(--text)">테스트 기반 개인 맞춤형 학원 운영 및 학생 관리 플랫폼</p>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">2-2. 서비스 개요</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>구분</th><th>내용</th></tr></thead>
+            <tbody>
+              <tr><td class="td-label">정의</td><td>NELT와 성취TEST를 기반으로 학습 진단·수업 운영·학부모 상담을 유기적으로 연결하는 학원 종합 운영 플랫폼</td></tr>
+              <tr><td class="td-label">사업 관점</td><td>기존 테스트 활용 범위를 확장하여, 반복적·지속적 사용이 가능한 학원 운영 플랫폼으로 전환</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="section" id="sec3">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div class="section-title">서비스 목표</div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">3-1. 제품 목표</div>
+        <ul class="bullet-list">
+          <li>NELT + 성취TEST 데이터의 통합 관리 체계 구축</li>
+          <li>학습자의 성취 수준 및 성장 추이를 직관적으로 시각화</li>
+          <li>수업 운영 및 학부모 상담에 즉시 활용 가능한 데이터 구조 설계</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">3-2. 사업 목표 <span class="section-tag">사업팀 데이터</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>지표</th><th style="text-align:center">목표치</th></tr></thead>
+            <tbody>
+              <tr><td class="td-label">TEST 응시 학원 확보</td><td class="td-highlight">1만 개 학원</td></tr>
+              <tr><td class="td-label">연간 응시 횟수</td><td class="td-highlight">100만 회</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">3-3. 핵심 성장 전략</div>
+        <div class="callout"><span class="callout-icon">👉</span>NELT + 성취TEST 동시 확산 전략을 통해 테스트 생태계를 구축</div>
+        <div class="two-col">
+          <div class="role-card">
+            <div class="role-card-header nelt">NELT</div>
+            <ul class="role-card-body">
+              <li>종합적 레벨 진단 도구</li>
+              <li>신규 학생 유입 및 정기 레벨 테스트</li>
+            </ul>
+          </div>
+          <div class="role-card">
+            <div class="role-card-header achieve">성취TEST</div>
+            <ul class="role-card-body">
+              <li>빠르고 가벼운 단위 평가</li>
+              <li>수업 내 반복 적용 → 일상적 사용 정착</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="section" id="sec4">
+      <div class="section-header">
+        <div class="section-num">4</div>
+        <div class="section-title">전체 서비스 구조</div>
+      </div>
+      <div class="flow-vert">
+        <div class="flow-step">📥 데이터 수집<br><small style="font-weight:400;color:#64748b">NELT · 성취TEST</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">🗄️ 데이터 통합<br><small style="font-weight:400;color:#64748b">학생 단위 누적 관리 · 성장 이력 기록</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">🔍 데이터 분석<br><small style="font-weight:400;color:#64748b">레벨 변화 추적 · 취약 영역 진단</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step">🚀 서비스 제공<br><small style="font-weight:400;color:#64748b">학원 운영 플랫폼 · 학생 학습 플랫폼 · 상담 리포트</small></div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="section" id="sec5">
+      <div class="section-header">
+        <div class="section-num">5</div>
+        <div class="section-title">주요 서비스 구성</div>
+      </div>
+
+      <!-- 5-1 -->
+      <div class="subsection">
+        <div class="subsection-title">5-1. 평가 데이터 통합 관리 시스템</div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">① 구성 (1단계 기준)</p>
+        <ul class="bullet-list" style="margin-bottom:20px">
+          <li>NELT: 종합 레벨 진단 평가</li>
+          <li>성취TEST: 수업 연계 과정 평가</li>
+        </ul>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">② 핵심 기능</p>
+        <ul class="bullet-list" style="margin-bottom:20px">
+          <li>학생별 테스트 결과의 통합 저장 및 이력 관리</li>
+          <li>영역별 성취도 분석 및 강약점 도출</li>
+          <li>학습 성장 추이 관리</li>
+        </ul>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">③ 운영 활용 범위</p>
+        <ul class="bullet-list" style="margin-bottom:20px">
+          <li>수업 커리큘럼 운영 데이터 제공</li>
+          <li>클리닉(보충 학습) 대상 학생 자동 도출</li>
+          <li>학부모 상담 자료로 활용</li>
+          <li>수준별 반 편성 지원</li>
+        </ul>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">④ 현황</p>
+        <p>일부 학원에서는 이미 NELT와 성취TEST 데이터를 자체적으로 통합하여 누적 관리 중</p>
+        <p>본 플랫폼은 이 활용 방식을 시스템화하고 전체 학원에 표준 모델로 확산하는 것이 목표</p>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">⑤ 기대 효과</p>
+        <ul class="bullet-list">
+          <li>기존 수작업 운영 방식의 자동화 및 표준화</li>
+          <li>데이터 기반 학원 운영 문화 정착</li>
+          <li>테스트 활용도 및 재사용률 확대</li>
+        </ul>
+      </div>
+
+      <!-- 5-2 -->
+      <div class="subsection">
+        <div class="subsection-title">5-2. 학원 사이트 (운영 플랫폼)</div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">① 대상 사용자</p>
+        <ul class="bullet-list" style="margin-bottom:20px">
+          <li>원장</li>
+          <li>강사</li>
+        </ul>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">② 핵심 역할</p>
+        <div class="callout" style="margin-bottom:20px"><span class="callout-icon">👉</span>테스트 데이터를 기반으로 학원의 전반적인 운영을 지원하는 관리 도구</div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">③ 주요 기능</p>
+        <ul class="bullet-list" style="margin-bottom:20px">
+          <li>학생 관리: 학생 목록, 반 구성, 레벨 현황</li>
+          <li>성취도 관리: 성장 그래프, 테스트 이력 조회</li>
+          <li>취약 영역 분석: 학생별·반별 취약 파트 시각화</li>
+          <li>학습 콘텐츠 추천: 분석 데이터 기반 적합 콘텐츠 제시</li>
+          <li>수업 운영 지원: 반 편성 추천, 클리닉 대상 자동 도출</li>
+          <li>상담 리포트 제공: 학부모 상담용 리포트 자동 생성</li>
+        </ul>
+        <p style="font-weight:600;color:var(--text);margin-bottom:8px">④ 운영 프로세스</p>
+        <div class="flow-horiz">
+          <div class="flow-step">학생 등록</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step">테스트 응시<br><small style="font-weight:400;font-size:11px">(NELT / 성취TEST)</small></div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step">데이터 누적 및<br>성취도 분석</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step">수업 운영 반영</div>
+          <div class="flow-arr">→</div>
+          <div class="flow-step">학부모 상담 활용</div>
+        </div>
+      </div>
+
+      <!-- 5-3 -->
+      <div class="subsection">
+        <div class="subsection-title">5-3. 학생 사이트 (학습 플랫폼)</div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">① 핵심 구조</p>
+        <div class="callout" style="margin-bottom:20px"><span class="callout-icon">👉</span>성취TEST 등의 테스트를 중심으로 한 반복 학습 루프 구조로 설계</div>
+        <p style="font-weight:600;color:var(--text);margin-bottom:6px">② 주요 기능</p>
+        <ul class="bullet-list" style="margin-bottom:20px">
+          <li>테스트 응시: NELT 및 성취TEST 응시</li>
+          <li>결과 확인: 점수, 레벨, 영역별 결과 즉시 제공</li>
+          <li>성장 추이 확인: 기간별 성취 변화 그래프</li>
+          <li>오답 기반 학습: 틀린 문항 복습 및 유사 문제 재학습</li>
+        </ul>
+        <p style="font-weight:600;color:var(--text);margin-bottom:8px">③ 학습 흐름</p>
+        <div class="flow-vert" style="max-width:320px">
+          <div class="flow-step">성취TEST 응시</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step">즉시 결과 확인</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step">오답 복습 학습</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-step">재응시 (반복 강화)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="section" id="sec6">
+      <div class="section-header">
+        <div class="section-num">6</div>
+        <div class="section-title">단계별 확장 전략</div>
+      </div>
+      <div class="stage-card">
+        <div class="stage-header s1">
+          <span class="stage-tag">Stage 1</span>
+          <span class="stage-title">B2B — NELT + 성취TEST 기반 통합 관리</span>
+        </div>
+        <ul class="stage-body">
+          <li>내부 테스트 데이터 통합 관리 체계 구축</li>
+          <li>학원 운영 활용 구조 표준화</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-header s2">
+          <span class="stage-tag">Stage 2</span>
+          <span class="stage-title">B2B 확장 — 외부 데이터 통합</span>
+        </div>
+        <ul class="stage-body">
+          <li>내신 성적, 모의고사, 수능, SR TEST(AR 지수) 등 외부 데이터 연동</li>
+          <li>성취도 분석 정교화 및 등급 예측 시스템 구축</li>
+          <li>단계적 확장: 내부 데이터(1단계) → 외부 데이터(2단계)</li>
+        </ul>
+      </div>
+      <div class="stage-card">
+        <div class="stage-header s3">
+          <span class="stage-tag">Stage 3</span>
+          <span class="stage-title">B2B 확장 → B2C 전환 — AI 기반 맞춤 학습 및 테스트 생성</span>
+        </div>
+        <ul class="stage-body">
+          <li>문제 뱅크 기반 맞춤형 테스트 자동 생성 (UNIT 조합, 동형 문제, 혼합 출제)</li>
+          <li>취약 영역 기반 문제 추천 엔진 적용</li>
+          <li>클리닉용 테스트 자동 생성 및 학원 맞춤 시험지 제작 기능 제공</li>
+          <li>개별 학생 학습 콘텐츠 개인화 → 추후 B2C 모델로의 확장 기반 마련</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="section" id="sec7">
+      <div class="section-header">
+        <div class="section-num">7</div>
+        <div class="section-title">단기 고객 확보 전략 (2026년 여름)</div>
+        <span class="section-tag">사업팀 데이터</span>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">7-1. 목표</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th style="text-align:center">유입 학원 수</th><th style="text-align:center">총 응시 횟수</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="td-highlight">5,600개</td>
+                <td class="td-highlight">32만 회</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">7-2. 시즌별 전략</div>
+        <ul class="bullet-list">
+          <li>여름 시즌: 신규 학원 유입 확대 및 서비스 사용 습관 형성</li>
+          <li>겨울 시즌: 기존 사용자의 활용도 극대화 및 재사용률 증대</li>
+        </ul>
+      </div>
+      <div class="subsection">
+        <div class="subsection-title">7-3. 실행 방안</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>테스트</th><th>제공 혜택</th><th>전략적 목적</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="td-label">NELT</td>
+                <td>응시권 30회 무료 제공</td>
+                <td>신규 학원 유입 확대</td>
+              </tr>
+              <tr>
+                <td class="td-label">성취TEST</td>
+                <td>응시 100회 무료 제공<br>+ 문법 클리닉 활용 세미나 제공</td>
+                <td>반복 사용 습관 형성 및 서비스 내재화</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout"><span class="callout-icon">👉</span>무료 제공 전략의 핵심은 서비스 체험을 통한 자연스러운 사용 습관 형성</div>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="section" id="sec8">
+      <div class="section-header">
+        <div class="section-num">8</div>
+        <div class="section-title">핵심 IT 과제</div>
+      </div>
+      <div class="it-grid">
+        <div class="it-card">
+          <div class="it-card-top p1">
+            <div class="it-priority">1순위</div>
+            <div class="it-name">교재 비연계 성취TEST 개발</div>
+          </div>
+          <div class="it-card-body">
+            <ul>
+              <li>문법 항목별 독립 테스트, 범용 어휘 테스트 제공</li>
+              <li>특정 교재 미사용 학원에서도 독립적 수업 운영 가능</li>
+            </ul>
+            <div class="it-effect">📊 성취TEST 사용 빈도 및 적용 범위 확대</div>
+          </div>
+        </div>
+        <div class="it-card">
+          <div class="it-card-top p2">
+            <div class="it-priority">2순위</div>
+            <div class="it-name">PBT시스템 구축</div>
+          </div>
+          <div class="it-card-body">
+            <ul>
+              <li>IBT 환경 의존도 해소</li>
+              <li>디지털 환경이 열악한 중소형 학원 대응</li>
+            </ul>
+            <div class="it-effect">📈 접근 가능 시장 확대 (Market Expansion)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="section" id="sec9">
+      <div class="section-header">
+        <div class="section-num">9</div>
+        <div class="section-title">서비스 차별화</div>
+      </div>
+      <div class="diff-grid">
+        <div class="diff-card">
+          <div class="diff-icon">🏗️</div>
+          <div class="diff-title">9-1. 기존 활용 방식의 시스템화</div>
+          <div class="diff-desc">이미 현장에서 검증된 NELT + 성취TEST 활용 방식을 플랫폼으로 표준화하여, 학원별 편차 없이 동일한 수준의 데이터 기반 운영이 가능하도록 함</div>
+        </div>
+        <div class="diff-card">
+          <div class="diff-icon">🔄</div>
+          <div class="diff-title">9-2. 가벼운 테스트 중심의 반복 사용 구조</div>
+          <div class="diff-desc">성취TEST의 빠르고 간편한 특성을 활용하여, 수업 내 자연스러운 반복 사용이 가능한 구조를 지향. 이를 통해 테스트가 특별한 이벤트가 아닌 일상적 수업 루틴으로 정착될 수 있도록 함.</div>
+        </div>
+        <div class="diff-card">
+          <div class="diff-icon">🔗</div>
+          <div class="diff-title">9-3. 테스트-수업-상담을 연결하는 통합 데이터 구조</div>
+          <div class="diff-desc">단순한 점수 제공을 넘어 테스트 결과가 수업 설계, 학생 관리, 학부모 상담으로 자연스럽게 이어지는 통합 워크플로우를 제공.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="section" id="sec10">
+      <div class="section-header">
+        <div class="section-num">10</div>
+        <div class="section-title">결론 및 요약</div>
+      </div>
+      <div class="callout"><span class="callout-icon">👉</span>기존 NELT와 성취TEST의 활용 방식을 확장하여, 데이터 기반 학원 운영을 표준화하는 플랫폼을 구축</div>
+      <div class="summary-list">
+        <div class="summary-item"><div class="summary-num">1</div>NELT + 성취TEST 동시 확산을 통한 테스트 생태계 구축</div>
+        <div class="summary-item"><div class="summary-num">2</div>현장 기반 활용 방식의 시스템화 및 표준화</div>
+        <div class="summary-item"><div class="summary-num">3</div>내부 데이터(1단계) → 외부 데이터(2단계)로의 단계적 확장</div>
+        <div class="summary-item"><div class="summary-num">4</div>성취TEST의 반복 사용 구조를 통한 일상적 데이터 생성</div>
+        <div class="summary-item"><div class="summary-num">5</div>장기적으로 B2B에서 B2C 모델로의 사업 확장 기반 마련</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="doc-footer">
+  <p>테스트 기반 개인 맞춤형 학원 운영 및 학생 관리 플랫폼 — 서비스 기획서 (1차) · 2026년 4월</p>
+</footer>
+
+<script>
+  const sections = document.querySelectorAll('.section');
+  const navItems = document.querySelectorAll('.nav-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navItems.forEach(n => n.classList.remove('active'));
+        const active = document.querySelector(`.nav-item[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
